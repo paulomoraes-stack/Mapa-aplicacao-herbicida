@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#27500A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbicidas">
+  <meta name="description" content="Fluxograma de decisão para aplicação de herbicidas em pastagem">
+  <title>Herbicidas — Manejo de Pastagem</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.svg">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --bg:#ffffff;--bg2:#f4f4f2;--text:#1a1a1a;--text2:#6b6b6b;
+      --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+      --radius:12px;--radius-sm:8px;
+      --g50:#EAF3DE;--g100:#C0DD97;--g400:#639922;--g800:#27500A;
+      --a50:#FAEEDA;--a100:#FAC775;--a800:#633806;
+      --r50:#FCEBEB;--r200:#F09595;--r800:#791F1F;
+      --t50:#E1F5EE;--t100:#9FE1CB;--t800:#085041;
+      --p50:#EEEDFE;--p200:#AFA9EC;--p800:#3C3489;
+      --y50:#FFFBEA;--y100:#FEF08A;--y800:#854D0E;
+    }
+    @media(prefers-color-scheme:dark){
+      :root{
+        --bg:#1c1c1e;--bg2:#2c2c2e;--text:#f2f2f7;--text2:#aeaeb2;
+        --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
+        --g50:#1a2e0a;--g100:#2d4d12;--g800:#a8d96b;
+        --a50:#2e1f05;--a100:#5c3a0a;--a800:#f5c77a;
+        --r50:#2e0a0a;--r200:#7a2020;--r800:#f09595;
+        --t50:#0a2218;--t100:#134d31;--t800:#5dcaa5;
+        --p50:#1a1840;--p200:#4a46a0;--p800:#b0acf0;
+        --y50:#2a200a;--y100:#5a400a;--y800:#fde68a;
+      }
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+    #app{max-width:480px;margin:0 auto;padding:env(safe-area-inset-top,16px) 16px env(safe-area-inset-bottom,24px);min-height:100vh;display:flex;flex-direction:column;}
+    header{padding:16px 0 12px;display:flex;align-items:center;gap:10px;}
+    .app-icon{width:36px;height:36px;background:var(--g400);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .app-icon svg{width:20px;height:20px;fill:#fff;}
+    .app-title{font-size:17px;font-weight:600;color:var(--text);}
+    .app-sub{font-size:12px;color:var(--text2);margin-top:1px;}
+    .flow-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:var(--g50);color:var(--g800);border:1px solid var(--g100);margin-bottom:12px;visibility:hidden;}
+    .progress-bar{display:flex;gap:5px;margin-bottom:16px;}
+    .pb-step{flex:1;height:4px;border-radius:2px;background:var(--border);transition:background .3s;}
+    .pb-step.done{background:var(--g400);} .pb-step.active{background:var(--g100);}
+    .breadcrumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:18px;margin-bottom:14px;}
+    .bc-item{font-size:12px;color:var(--text2);}
+    .bc-sep{font-size:11px;color:var(--border2);margin:0 1px;}
+    main{flex:1;}
+    .card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px 16px;}
+    .node-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:10px;}
+    .nt-sel {background:var(--p50);color:var(--p800);border:1px solid var(--p200);}
+    .nt-init{background:var(--g50);color:var(--g800);border:1px solid var(--g100);}
+    .nt-eval{background:var(--t50);color:var(--t800);border:1px solid var(--t100);}
+    .nt-warn{background:var(--a50);color:var(--a800);border:1px solid var(--a100);}
+    .node-title{font-size:17px;font-weight:600;color:var(--text);line-height:1.35;}
+    .node-sub{font-size:13px;color:var(--text2);line-height:1.5;margin-top:8px;}
+    .criteria-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;margin-top:10px;font-size:13px;color:var(--text2);line-height:1.6;}
+    .obs-box{background:var(--bg2);border-left:3px solid var(--g400);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 12px;margin-top:12px;font-size:13px;color:var(--text2);line-height:1.55;}
+    .obs-box b{color:var(--text);}
+    .divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+    .question{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;}
+    .opts{display:flex;flex-direction:column;gap:10px;}
+    .opt-btn{background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:14px;cursor:pointer;text-align:left;display:flex;gap:12px;align-items:flex-start;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s;width:100%;}
+    .opt-btn:active{background:var(--bg2);border-color:var(--g400);transform:scale(.99);}
+    .opt-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+    .opt-text{font-size:15px;font-weight:600;color:var(--text);line-height:1.35;}
+    .opt-detail{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.4;}
+    .back-btn{background:none;border:none;font-size:14px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;margin-top:18px;-webkit-tap-highlight-color:transparent;}
+    .result-card{border-radius:var(--radius);padding:20px 16px;}
+    .rc-reforma {background:var(--r50);border:1px solid var(--r200);}
+    .rc-total   {background:var(--a50);border:1px solid var(--a100);}
+    .rc-local   {background:var(--t50);border:1px solid var(--t100);}
+    .rc-estrateg{background:var(--y50);border:1px solid var(--y100);}
+    .result-icon{font-size:30px;margin-bottom:10px;}
+    .result-title{font-size:18px;font-weight:700;margin-bottom:10px;}
+    .rc-reforma  .result-title{color:var(--r800);}
+    .rc-total    .result-title{color:var(--a800);}
+    .rc-local    .result-title{color:var(--t800);}
+    .rc-estrateg .result-title{color:var(--y800);}
+    .result-body{font-size:14px;line-height:1.65;}
+    .rc-reforma  .result-body{color:var(--r800);}
+    .rc-total    .result-body{color:var(--a800);}
+    .rc-local    .result-body{color:var(--t800);}
+    .rc-estrateg .result-body{color:var(--y800);}
+    .tag-pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;margin:4px 3px 0 0;}
+    .tp-a{background:var(--a50);color:var(--a800);border:1px solid var(--a100);}
+    .tp-t{background:var(--t50);color:var(--t800);border:1px solid var(--t100);}
+    .tp-y{background:var(--y50);color:var(--y800);border:1px solid var(--y100);}
+    .restart-btn{margin-top:16px;background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 16px;font-size:14px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent;}
+    .restart-btn:active{background:var(--bg2);}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+    .fade{animation:fadeUp .2s ease;}
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="app-icon">
+      <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21h2.2c.5-1 1-2 1.98-3H8l4-1.33V15h2v1.67l4 1.33h.02c.98 1 1.48 2 1.98 3h2.2C20.1 16.17 18 10 9 8"/></svg>
+    </div>
+    <div>
+      <div class="app-title">Manejo de Herbicidas</div>
+      <div class="app-sub">Fluxo de decisão para pastagem</div>
+    </div>
+  </header>
+  <div class="flow-badge" id="flow-badge"><span id="badge-label"></span></div>
+  <div class="progress-bar" id="pb">
+    <div class="pb-step active" id="ps0"></div><div class="pb-step" id="ps1"></div>
+    <div class="pb-step" id="ps2"></div><div class="pb-step" id="ps3"></div>
+    <div class="pb-step" id="ps4"></div>
+  </div>
+  <div class="breadcrumb" id="bc"></div>
+  <main id="content"></main>
+</div>
+<script>
+const S={
+  q0:{si:0,tag:'nt-sel',tl:'Tipo de praga',
+    title:'Aplicação de herbicida — qual o tipo de praga?',
+    q:'Selecione a categoria:',bc:'Tipo de praga',
+    opts:[
+      {icon:'🌾',text:'Praga dura',           detail:'Plantas daninhas perenes de difícil controle',    next:'qd1',badge:'Praga dura'},
+      {icon:'🌿',text:'Praga anual ou bianual',detail:'Plantas daninhas com ciclo de vida de até 2 anos',next:'q1', badge:'Praga anual ou bianual'}
+    ]},
+  /* Praga Anual ou Bianual */
+  q1:{si:1,tag:'nt-init',tl:'Diagnóstico inicial',
+    title:'Alta infestação de plantas daninhas distribuídas no pasto inteiro',
+    q:'Qual é a cobertura de capim no pasto?',bc:'Cobertura',
+    opts:[
+      {icon:'🌿',text:'Boa cobertura — critérios mínimos atingidos',
+       detail:'Panicuns > 4 touceiras/m²  •  Braquiárias > 2 plantas/m²',next:'q2'},
+      {icon:'📉',text:'Cobertura insuficiente — abaixo dos critérios mínimos',
+       detail:'Daninhas distribuídas uniformemente por toda a área',next:'q_inv'}
+    ]},
+  q2:{si:2,tag:'nt-eval',tl:'Avaliação do estande',
+    title:'Avaliar o estande e a espécie de capim',
+    sub:'Boa cobertura confirmada. Avalie o nível de infestação.',
+    criteria:'Panicuns > 4 touceiras/m²  •  Braquiárias > 2 plantas/m²',
+    q:'Qual é o nível de infestação?',bc:'Infestação',
+    opts:[
+      {icon:'🟡',text:'Alta infestação — ínfima quantidade de capim e espaços vazios > 2 m²',
+       detail:'Solo exposto  •  Distribuição irregular  •  Degradação severa',next:'r_total'},
+      {icon:'🟢',text:'Baixa infestação — apenas reboleiras no pasto',
+       detail:'Capim presente com boa cobertura  •  Focos isolados de daninhas',next:'r_local'}
+    ]},
+  q_inv:{si:2,tag:'nt-warn',tl:'Cobertura insuficiente',
+    title:'Cobertura insuficiente — inviável recuperar com herbicida',
+    sub:'A ausência de cobertura mínima inviabiliza o manejo químico.',
+    q:'Conduta indicada:',bc:'Inviável',
+    opts:[{icon:'🔴',text:'Reforma de pastagem',detail:'O grau de degradação exige reforma completa',next:'r_reforma'}]},
+  /* Praga Dura */
+  qd1:{si:1,tag:'nt-init',tl:'Praga dura — diagnóstico inicial',
+    title:'Alta infestação de plantas daninhas distribuídas no pasto inteiro',
+    q:'Qual é a cobertura de capim no pasto?',bc:'Cobertura',
+    opts:[
+      {icon:'🌿',text:'Boa cobertura — critérios mínimos atingidos',
+       detail:'Panicuns > 4 touceiras/m²  •  Braquiárias > 2 plantas/m²',next:'qd2'},
+      {icon:'📉',text:'Cobertura insuficiente — abaixo dos critérios mínimos',
+       detail:'Daninhas distribuídas uniformemente por toda a área',next:'qd_inv'}
+    ]},
+  qd2:{si:2,tag:'nt-eval',tl:'Avaliação do estande',
+    title:'Avaliar o estande e a espécie de capim',
+    sub:'Boa cobertura confirmada. Avalie o nível de infestação.',
+    criteria:'Panicuns > 4 touceiras/m²  •  Braquiárias > 2 plantas/m²',
+    q:'Qual é o nível de infestação?',bc:'Infestação',
+    opts:[
+      {icon:'🟡',text:'Média a alta infestação — superior a 25%',
+       detail:'Daninhas dominantes em parcela significativa da área',next:'qd3'},
+      {icon:'🟢',text:'Baixa infestação — inferior a 25%',
+       detail:'Focos isolados  •  Capim ainda dominante na área',next:'r_local_d'}
+    ]},
+  qd3:{si:3,tag:'nt-eval',tl:'Controle foliar',
+    title:'Há controle foliar disponível para a área?',
+    q:'Situação do controle foliar:',bc:'Controle foliar',
+    opts:[
+      {icon:'✅',text:'COM controle foliar',detail:'É possível realizar aplicação foliar na área',next:'r_total_d'},
+      {icon:'🚫',text:'SEM controle foliar',detail:'Não há condição de realizar aplicação foliar',next:'r_estrategia'}
+    ]},
+  qd_inv:{si:2,tag:'nt-warn',tl:'Cobertura insuficiente',
+    title:'Cobertura insuficiente — inviável recuperar com herbicida',
+    sub:'A ausência de cobertura mínima inviabiliza o manejo químico.',
+    q:'Conduta indicada:',bc:'Inviável',
+    opts:[{icon:'🔴',text:'Reforma de pastagem',detail:'O grau de degradação exige reforma completa',next:'r_reforma_d'}]}
+};
+const R={
+  r_total:{rc:'rc-total',icon:'🚜',title:'Aplicação foliar em área total',si:3,bc:'Área total',
+    body:`<p style="margin-bottom:10px">Realizar pulverização cobrindo todo o pasto. Definir:</p>
+      <div><span class="tag-pill tp-a">Equipamento de pulverização</span><span class="tag-pill tp-a">Taxa de aplicação</span><span class="tag-pill tp-a">Ativos</span><span class="tag-pill tp-a">Dose/ha</span></div>
+      <div class="obs-box"><b>OBS — Capim massai:</b> usar moléculas combinando triclopir, fluroxipir, 2,4-D ou metsulfurom. <b>Não usar óleo mineral.</b></div>`},
+  r_local:{rc:'rc-local',icon:'🎯',title:'Aplicação foliar localizada nas manchas',si:3,bc:'Localizada',
+    body:`<p style="margin-bottom:10px">Tratar apenas as reboleiras, preservando o capim. Equipamentos:</p>
+      <div><span class="tag-pill tp-t">Drone</span><span class="tag-pill tp-t">Atomizador costal</span><span class="tag-pill tp-t">Bomba costal</span><span class="tag-pill tp-t">Lanças do pulverizador tratorizado</span></div>`},
+  r_reforma:{rc:'rc-reforma',icon:'🔄',title:'Reforma de pastagem',si:3,bc:'Reforma',
+    body:`<p>Inviável recuperar com herbicida. O grau de degradação exige <b>reforma completa da pastagem</b>.</p>`},
+  r_local_d:{rc:'rc-local',icon:'🎯',title:'Aplicação localizada',si:3,bc:'Localizada',
+    body:`<p style="margin-bottom:10px">Realizar aplicação localizada nos focos de infestação. Modalidades:</p>
+      <div><span class="tag-pill tp-t">Foliar</span><span class="tag-pill tp-t">Toco</span><span class="tag-pill tp-t">Basal</span></div>
+      <div class="obs-box"><b>Escolha da modalidade:</b> definir conforme a época do ano e o tipo da planta daninha.</div>`},
+  r_total_d:{rc:'rc-total',icon:'🚜',title:'Aplicação foliar em área total',si:4,bc:'Área total',
+    body:`<p style="margin-bottom:10px">Realizar pulverização cobrindo todo o pasto. Definir:</p>
+      <div><span class="tag-pill tp-a">Equipamento de pulverização</span><span class="tag-pill tp-a">Taxa de aplicação</span><span class="tag-pill tp-a">Ativos</span><span class="tag-pill tp-a">Dose/ha</span></div>
+      <div class="obs-box"><b>OBS — Pasto de massai:</b> usar concentrações maiores de Triclopir e Fluroxipir, podendo ter 2,4-D ou não na mistura. <b>Não usar óleo mineral.</b></div>`},
+  r_estrategia:{rc:'rc-estrateg',icon:'📋',title:'Estudar estratégia de viabilidade econômica',si:4,bc:'Estratégia',
+    body:`<p style="margin-bottom:10px">Avaliar a melhor estratégia para a realidade da fazenda:</p>
+      <div><span class="tag-pill tp-y">Reformar</span><span class="tag-pill tp-y">Apenas roçar</span><span class="tag-pill tp-y">Aplicação basal</span></div>`},
+  r_reforma_d:{rc:'rc-reforma',icon:'🔄',title:'Reforma de pastagem',si:3,bc:'Reforma',
+    body:`<p>Inviável recuperar com herbicida. O grau de degradação exige <b>reforma completa da pastagem</b>.</p>`}
+};
+let history=[];
+function upPB(i){for(let j=0;j<5;j++){const e=document.getElementById('ps'+j);if(e)e.className='pb-step'+(j<i?' done':j===i?' active':'');}}
+function upBC(){document.getElementById('bc').innerHTML=history.map((h,i)=>(i>0?'<span class="bc-sep">›</span>':'')+`<span class="bc-item">${h.bc}</span>`).join('');}
+function setBadge(l){const e=document.getElementById('flow-badge');document.getElementById('badge-label').textContent=l;e.style.visibility=l?'visible':'hidden';}
+function render(id){
+  const el=document.getElementById('content'),st=S[id],re=R[id];
+  if(st){
+    upPB(st.si);
+    el.innerHTML=`<div class="card fade">
+      <span class="node-tag ${st.tag}">${st.tl}</span>
+      <div class="node-title">${st.title}</div>
+      ${st.sub?`<div class="node-sub">${st.sub}</div>`:''}
+      ${st.criteria?`<div class="criteria-box">${st.criteria}</div>`:''}
+      <div class="divider"></div>
+      <div class="question">${st.q}</div>
+      <div class="opts">${st.opts.map(o=>`
+        <button class="opt-btn" onclick="choose('${o.next}','${(o.bc||o.text).substring(0,28)}','${o.badge||''}')">
+          <span class="opt-icon">${o.icon}</span>
+          <div><div class="opt-text">${o.text}</div><div class="opt-detail">${o.detail}</div></div>
+        </button>`).join('')}</div>
+      ${history.length>1?`<button class="back-btn" onclick="goBack()">← Voltar</button>`:''}
+    </div>`;
+  }else if(re){
+    upPB(re.si);
+    el.innerHTML=`<div class="result-card ${re.rc} fade">
+      <div class="result-icon">${re.icon}</div>
+      <div class="result-title">${re.title}</div>
+      <div class="result-body">${re.body}</div>
+    </div>
+    <button class="restart-btn" onclick="restart()">↺ Recomeçar</button>`;
+  }
+}
+function choose(next,bc,badge){if(badge)setBadge(badge);history.push({id:next,bc:bc.substring(0,30)});upBC();render(next);}
+function goBack(){history.pop();upBC();const p=history[history.length-1];if(p.id==='q0')setBadge('');render(p.id);}
+function restart(){history=[{id:'q0',bc:'Tipo de praga'}];setBadge('');upBC();render('q0');}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+history=[{id:'q0',bc:'Tipo de praga'}];upBC();render('q0');
+</script>
+</body>
+</html>
